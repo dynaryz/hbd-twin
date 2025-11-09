@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, twin!</title>
+    <style>
+        /* --- General Setup --- */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #ffc0cb; /* FIXED: Pink Background */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; 
+        }
+
+        /* --- Present Box Container --- */
+        .box-container {
+            position: relative;
+            cursor: pointer;
+            z-index: 10;
+            width: 300px;
+            /* Adjusted height to accommodate the bigger card and the lid position */
+            height: 300px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- Box Base (Remains stationary) --- */
+        .box-base {
+            position: absolute;
+            bottom: 0;
+            width: 300px;
+            /* FIXED: Increased Base height to fit the bigger card */
+            height: 250px; 
+            background-color: #a45c84; 
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            z-index: 1;
+            display: flex; 
+            justify-content: center;
+            align-items: center; 
+        }
+
+        /* --- Capybara Sticker on Box Base --- */
+        .capybara-sticker {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            line-height: 1;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            padding: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.3s ease;
+            z-index: 3;
+        }
+
+        .box-container.open .capybara-sticker {
+            opacity: 0;
+        }
+
+        /* --- Box Lid (The opening piece) --- */
+        .box-lid {
+            position: absolute;
+            top: 0;
+            width: 320px;
+            height: 70px;
+            background-color: #ff5757;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transform-origin: bottom center;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 5;
+        }
+
+        /* Lid Ribbon */
+        .box-lid::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 100%;
+            background-color: #ffb800;
+            z-index: 6;
+        }
+
+        /* FIXED: Lid Lifts less (was -200px, now -160px) */
+        .box-container.open .box-lid {
+            transform: translateY(-160px) rotate(-15deg); 
+        }
+
+        /* --- Message Card --- */
+        .box-card {
+            position: absolute;
+            bottom: 10px;
+            /* FIXED: Increased Card Size */
+            width: 280px;
+            height: 230px; 
+            background-color: #ffffff;
+            border-radius: 5px;
+            padding: 15px;
+            box-sizing: border-box;
+            text-align: center;
+            line-height: 1.5;
+            color: #333;
+            z-index: 2;
+            /* Adjusted initial position to fit the taller card and base */
+            transform: translateY(230px); 
+            opacity: 0;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.2s, opacity 0.8s ease 0.2s; 
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Animation: Card slides up into view */
+        .box-container.open .box-card {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* --- Capybara Rain Styling (Unchanged) --- */
+        .capybara {
+            position: fixed;
+            top: -50px; 
+            width: 40px;
+            height: 40px;
+            font-size: 30px;
+            line-height: 40px;
+            text-align: center;
+            opacity: 0;
+            user-select: none;
+            pointer-events: none;
+            animation: fall 3s linear forwards;
+            z-index: 5;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(1080deg); 
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="box-container" onclick="openBox()">
+        <div class="box-base">
+            <div class="capybara-sticker">🐹</div> 
+        </div>
+        <div class="box-lid"></div>
+        <div class="box-card">
+            <h2>🎉 HAPPY BIRTHDAY! 🎉</h2>
+            <p>Isa kang legend kasi binati kita. Enjoy your day and I wish you all the best! Sana ang wish mo ay matalo ako sa table hehe. Keep grinding the life, twin.</p>
+            <p style="margin-top: 15px; font-weight: bold;">- Ito ay isang mensahe galing sa isang legend sa larangan ng table tennis</p>
+            <p style="margin-top: 10px; font-size: 14px;">(🐹🐹🐹) </p>
+        </div>
+    </div>
+
+    <script>
+        const CAPYBARA_EMOJI = '🐹'; 
+        
+        function openBox() {
+            const container = document.querySelector('.box-container');
+
+            if (container.classList.contains('open')) {
+                startCapybaraRain(); 
+                return;
+            }
+
+            container.classList.add('open');
+            
+            setTimeout(startCapybaraRain, 400); 
+        }
+
+        function startCapybaraRain() {
+            for (let i = 0; i < 60; i++) { 
+                setTimeout(() => {
+                    createCapybara(CAPYBARA_EMOJI);
+                }, i * 50); 
+            }
+        }
+
+        function createCapybara(emoji) {
+            const capy = document.createElement('div');
+            capy.classList.add('capybara');
+            capy.textContent = emoji;
+
+            const startX = Math.random() * 100; 
+            const duration = 3 + Math.random() * 2; 
+            const delay = Math.random() * 1; 
+
+            capy.style.left = `${startX}vw`;
+            capy.style.animationDuration = `${duration}s`;
+            capy.style.animationDelay = `${delay}s`;
+
+            document.body.appendChild(capy);
+
+            setTimeout(() => {
+                capy.remove();
+            }, (duration + delay) * 1000); 
+        }
+    </script>
+</body>
+</html>
